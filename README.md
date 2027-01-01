@@ -9,6 +9,8 @@ physics engine. Nothing in this repository moves a real one.
 
 ![gen asks; the body waves; gen has let go](https://raw.githubusercontent.com/gen-mobile/gen/main/docs/images/motion.png)
 
+![A wave, as gen's screen shows it](docs/images/wave.gif)
+
 What gen may do to a body stays in gen, whatever body is on the link: the
 user's permission, each joint's limits of range, speed and force with their
 Lean proofs, and stopping at a touch or when the body resists. This
