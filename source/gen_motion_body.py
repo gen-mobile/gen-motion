@@ -181,6 +181,26 @@ class Body:
         angles = {name: round(math.degrees(self.data.qpos[j]) * 10) for name, j in self.joints.items()}
         return angles, self.parts()
 
+    def points(self):
+        """Where parts of the body are: millimetres forward, left and up from
+        the floor between the feet."""
+        d = self.data
+        mujoco.mj_kinematics(self.model, d)
+
+        def end(geom):  # a capsule's far tip: its axis runs from there to where it starts
+            g = self.model.geom(geom).id
+            radius, half = self.model.geom_size[g][:2]
+            return d.geom_xpos[g] - d.geom_xmat[g].reshape(3, 3)[:, 2] * (half + radius)
+
+        at = {"nose": end("Nose"), "headTop": end("Head"), "chest": d.geom("Chest").xpos + d.body("torso").xmat.reshape(3, 3)[:, 0] * 0.12}
+        for side in ("left", "right"):
+            for name, body in (("Shoulder", "Arm"), ("Elbow", "Forearm"), ("Wrist", "Hand"), ("Hip", "Leg"),
+                               ("Knee", "Shank"), ("Ankle", "Foot")):
+                at[side + name] = d.body(side + body).xpos
+            at[side + "Fingertips"] = end(side + "Fingers")
+            at[side + "Toes"] = end(side + "Foot")
+        return {name: [round(v * 1000) for v in p] for name, p in at.items()}
+
     def parts(self):
         """Every capsule as seen from in front, the farthest first."""
         d, m = self.data, self.model
@@ -210,7 +230,7 @@ def reply_to(request, body):
             angles, parts = body.drive(int(request["ms"]), request["joints"])
         except (AttributeError, KeyError, TypeError, ValueError) as e:
             return {**base, "type": "error", "error": str(e)}
-        return {**base, "type": "body", "angles": angles, "parts": parts}
+        return {**base, "type": "body", "angles": angles, "parts": parts, "points": body.points()}
     return {**base, "type": "error", "error": f"unknown request type {kind!r}"}
 
 

@@ -11,6 +11,11 @@ physics engine. Nothing in this repository moves a real one.
 
 ![A wave, as gen's screen shows it](docs/images/wave.gif)
 
+Three movements a model made from words alone ("I want to stretch", "touch
+your nose with your right hand", "put both hands on your head"):
+
+![A stretch, a hand to the nose, both hands on the head](docs/images/words.gif)
+
 What gen may do to a body stays in gen, whatever body is on the link: the
 user's permission, each joint's limits of range, speed and force with their
 Lean proofs, and stopping at a touch or when the body resists. This
